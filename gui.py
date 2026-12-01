@@ -291,7 +291,7 @@ class Ui_MainWindow(object):
         MainWindow.setStatusBar(self.statusbar)
 
         self.retranslateUi(MainWindow)
-        self.bank_pages.setCurrentIndex(2)
+        self.bank_pages.setCurrentIndex(3)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
     def retranslateUi(self, MainWindow):
@@ -324,7 +324,7 @@ class Ui_MainWindow(object):
         self.menu_deposit_withdraw_button.setText(_translate("MainWindow", "Deposit/Withdraw"))
         self.menu_account_details_button.setText(_translate("MainWindow", "Account Details"))
         self.menu_label.setText(_translate("MainWindow", "Bank Menu"))
-        self.menu_exit_button.setText(_translate("MainWindow", "Exit"))
+        self.menu_exit_button.setText(_translate("MainWindow", "Logout"))
 
 
 if __name__ == "__main__":

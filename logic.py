@@ -83,7 +83,26 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.login_pin_message_label.setText("That name already exists.")
 
     def login(self):
-        pass
-
-        # check if account is in the database
-        # validation, then erase the data and show the new page
+        # input is valid
+        try:
+            login_details = self.get_login_details_helper()
+            name = login_details[0]
+            pin = login_details[1]
+        except ValueError as error:
+            self.login_pin_message_label.setText(str(error))
+            return
+        
+        # does account exist
+        try:
+            self.accounts[name.lower()]
+            # move on
+        except KeyError:
+            # account doesn't exist
+            self.login_pin_message_label.setText("Your name/pin is wrong.")
+            return
+        
+        # erase data and show new page
+        self.login_pin_input.clear()
+        self.login_name_input.clear()
+        
+        self.show_page_helper(self.menu_page)
