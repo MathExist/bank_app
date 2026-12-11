@@ -27,6 +27,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.money_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
         self.money_deposit_button.clicked.connect(self.deposit)
         self.money_withdraw_button.clicked.connect(self.withdraw)
+        self.menu_logout_button.clicked.connect(self.logout)
 
     def exit(self):
         sys.exit(0)
@@ -89,6 +90,10 @@ class Logic(QMainWindow, Ui_MainWindow):
     def reset_show_pin_helper(self):
         self.pin_showed = False
         self.info_show_pin_button.setText("Show")
+
+    def reset_messages_helper(self):
+        self.message_deposit.setText("")
+        self.message_withdraw.setText("")
 
     def parse_amount_helper(self, text):
         try:
@@ -197,3 +202,25 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.save_accounts_helper()
         self.money_withdraw_input.clear()
         self.message_withdraw.setText(f"Withdraw Successful! Updated Balance: ${self.current_account.get_balance():.2f}")
+
+    # just remove everything        
+    def logout(self):
+        self.current_account = None
+        self.current_pin = ""
+        
+        self.pin_showed = False
+        
+        self.info_name_value.clear()
+        self.info_balance_value.clear()
+        self.money_deposit_input.clear()
+        self.money_withdraw_input.clear()
+        self.login_name_input.clear()
+        self.login_pin_input.clear()
+        
+        self.message_deposit.setText("")
+        self.message_withdraw.setText("")
+        
+        self.info_show_pin_button.setText("Show")
+        self.info_pin_value.setText("••••")
+        
+        self.show_page_helper(self.login_page)
