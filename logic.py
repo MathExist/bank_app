@@ -45,10 +45,10 @@ class Logic(QMainWindow, Ui_MainWindow):
 
         return [name, pin]
     
-    def details_to_file_helper(self, name, pin):
+    def details_to_file_helper(self, name, pin, balance=0.0):
         with open("accounts.csv", "a", newline="") as account_csv_file:
             content = csv.writer(account_csv_file)
-            content.writerow([name, pin])
+            content.writerow([name, pin, f"{balance:.2f}"])
         
     def load_accounts_helper(self):
         accounts = {}
@@ -56,17 +56,38 @@ class Logic(QMainWindow, Ui_MainWindow):
             with open("accounts.csv", "r", newline="") as account_csv_file:
                 content = csv.reader(account_csv_file)
                 for row in content:
-                    name, pin = row[0], row[1]
-                    accounts[name.lower()] = {"account": Account(name), "pin": pin}
+                    name, pin, balance_text = row[0], row[1], row[2]
+                    
+                    # try to get balance
+                    try:
+                        balance = float(balance_text)
+                    except ValueError:
+                        continue
+                    accounts[name.lower()] = {
+                        "account" : Account(name, balance), # so later we can access the literal class Account using the account's name
+                        "pin" : pin
+                    }
         except FileNotFoundError:
             pass
         
         return accounts
 
+    def save_accounts_helper(self):
+        with open("accounts.csv", "w", newline="") as account_csv_file:
+            content = csv.writer(account_csv_file)
+            # AI used for lines 79 - 85
+            for record in self.accounts.values():
+                account = record["account"]
+                content.writerow([
+                    account.get_name(),
+                    record["pin"],
+                    f"{account.get_balance():.2f}",
+                ])
+
     def reset_show_pin_helper(self):
         self.pin_showed = False
         self.info_show_pin_button.setText("Show")
-    
+
     # functions
     def register(self):
         try:
