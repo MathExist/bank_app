@@ -25,6 +25,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.info_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
         self.info_back_button.clicked.connect(lambda : self.reset_show_pin_helper())
         self.money_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
+        self.money_back_button.clicked.connect(self.reset_messages_helper)
         self.money_deposit_button.clicked.connect(self.deposit)
         self.money_withdraw_button.clicked.connect(self.withdraw)
         self.menu_logout_button.clicked.connect(self.logout)
