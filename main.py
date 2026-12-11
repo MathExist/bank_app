@@ -2,7 +2,10 @@ import sys
 from PyQt6.QtWidgets import QApplication
 from logic import Logic
 
-def main():
+def main() -> None:
+    """
+    Create the application and display the bank app window.
+    """
     application = QApplication(sys.argv)
     window = Logic()
     window.show()
