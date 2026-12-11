@@ -26,6 +26,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.info_back_button.clicked.connect(lambda : self.reset_show_pin_helper())
         self.money_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
         self.money_deposit_button.clicked.connect(self.deposit)
+        self.money_withdraw_button.clicked.connect(self.withdraw)
 
     def exit(self):
         sys.exit(0)
@@ -180,4 +181,19 @@ class Logic(QMainWindow, Ui_MainWindow):
             
         self.save_accounts_helper()
         self.money_deposit_input.clear()
-        self.message_deposit.setText(f"Deposit successful! Updated Balance: ${self.current_account.get_balance():.2f}")
+        self.message_deposit.setText(f"Deposit Successful! Updated Balance: ${self.current_account.get_balance():.2f}")
+    
+    def withdraw(self):
+        try:
+            amount = self.parse_amount_helper(self.money_withdraw_input.text())
+        except ValueError as error:
+            self.message_withdraw.setText(str(error))
+            return
+
+        if not self.current_account.withdraw(amount):
+            self.message_withdraw.setText("Insufficient funds or invalid amount.")
+            return
+
+        self.save_accounts_helper()
+        self.money_withdraw_input.clear()
+        self.message_withdraw.setText(f"Withdraw Successful! Updated Balance: ${self.current_account.get_balance():.2f}")
