@@ -96,7 +96,7 @@ class Logic(QMainWindow, Ui_MainWindow):
             raise ValueError("Enter a valid amount.")
         if amount <= 0:
             raise ValueError("Amount must be greater than zero.")
-        return int(f"amount:.2f")
+        return round(amount, 2)
 
     # functions
     def register(self):
@@ -180,4 +180,4 @@ class Logic(QMainWindow, Ui_MainWindow):
             
         self.save_accounts_helper()
         self.money_deposit_input.clear()
-        self.message_deposit.setText(f"Balance: ${self.current_account.get_balance():.2f}")
+        self.message_deposit.setText(f"Deposit successful! Updated Balance: ${self.current_account.get_balance():.2f}")
