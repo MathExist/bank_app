@@ -1,20 +1,30 @@
-import sys
-import csv
+import sys, csv, math
 from PyQt6.QtWidgets import QLineEdit, QMainWindow
+from accounts import Account
 from gui import Ui_MainWindow
-
 
 class Logic(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
-
         self.accounts = self.load_accounts_helper()
+        self.current_account = None
+        self.current_pin = ""
+        self.pin_showed = False
         self.login_pin_input.setEchoMode(QLineEdit.EchoMode.Password)
 
         self.login_login_button.clicked.connect(self.login)
         self.login_register_button.clicked.connect(self.register)
         self.login_exit_button.clicked.connect(self.exit)
+        
+        self.menu_deposit_withdraw_button.clicked.connect(lambda : self.show_page_helper(self.money_page))
+        self.menu_account_details_button.clicked.connect(lambda : self.show_page_helper(self.info_page))
+        self.menu_account_details_button.clicked.connect(lambda : self.show_account_details())
+        
+        self.info_show_pin_button.clicked.connect(lambda : self.info_show_pin())
+        self.info_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
+        self.info_back_button.clicked.connect(lambda : self.reset_show_pin_helper())
+        self.money_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
 
     def exit(self):
         sys.exit(0)
@@ -24,7 +34,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.bank_pages.setCurrentWidget(page)
 
     def get_login_details_helper(self):
-        name = self.login_name_input.text().strip()
+        name = self.login_name_input.text().strip().lower()
         pin = self.login_pin_input.text()
 
         if name == "":
@@ -47,12 +57,16 @@ class Logic(QMainWindow, Ui_MainWindow):
                 content = csv.reader(account_csv_file)
                 for row in content:
                     name, pin = row[0], row[1]
-                    accounts[name.lower()] = {"name" : name, "pin" : pin}
+                    accounts[name.lower()] = {"account": Account(name), "pin": pin}
         except FileNotFoundError:
             pass
         
         return accounts
 
+    def reset_show_pin_helper(self):
+        self.pin_showed = False
+        self.info_show_pin_button.setText("Show")
+    
     # functions
     def register(self):
         try:
@@ -64,15 +78,10 @@ class Logic(QMainWindow, Ui_MainWindow):
             return
 
         try:
-            # load accounts
-            self.accounts = self.load_accounts_helper()
-            # exists?
             self.accounts[name.lower()]
         except KeyError:
-            # put account to file
             self.details_to_file_helper(name, pin)
-            # reload
-            self.accounts = self.load_accounts_helper()
+            self.accounts[name.lower()] = {"account": Account(name), "pin": pin}
             
             self.login_pin_input.clear()
             self.login_name_input.clear()
@@ -94,15 +103,35 @@ class Logic(QMainWindow, Ui_MainWindow):
         
         # does account exist
         try:
-            self.accounts[name.lower()]
-            # move on
+            account_record = self.accounts[name.lower()]
         except KeyError:
-            # account doesn't exist
-            self.login_pin_message_label.setText("Your name/pin is wrong.")
+            self.login_pin_message_label.setText("Your name or pin is incorrect.")
             return
         
-        # erase data and show new page
+        if account_record["pin"] != pin:
+            self.login_pin_message_label.setText("Your name or pin is incorrect.")
+            return
+
+        self.current_account = account_record["account"]
+        self.current_pin = account_record["pin"]
+        
         self.login_pin_input.clear()
         self.login_name_input.clear()
+        self.login_pin_message_label.clear()
         
         self.show_page_helper(self.menu_page)
+        
+    def show_account_details(self):
+        self.info_name_value.setText(self.current_account.get_name())
+        self.info_pin_value.setText("••••")
+        self.info_balance_value.setText(f"${self.current_account.get_balance():.2f}")
+        
+    def info_show_pin(self):
+        self.pin_showed = not self.pin_showed
+        
+        if not self.pin_showed:
+            self.info_pin_value.setText("••••")
+            self.info_show_pin_button.setText("Show")
+        else:
+            self.info_pin_value.setText(self.current_pin)
+            self.info_show_pin_button.setText("Hide")
