@@ -25,6 +25,7 @@ class Logic(QMainWindow, Ui_MainWindow):
         self.info_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
         self.info_back_button.clicked.connect(lambda : self.reset_show_pin_helper())
         self.money_back_button.clicked.connect(lambda : self.show_page_helper(self.menu_page))
+        self.money_deposit_button.clicked.connect(self.deposit)
 
     def exit(self):
         sys.exit(0)
@@ -87,6 +88,15 @@ class Logic(QMainWindow, Ui_MainWindow):
     def reset_show_pin_helper(self):
         self.pin_showed = False
         self.info_show_pin_button.setText("Show")
+
+    def parse_amount_helper(self, text):
+        try:
+            amount = float(text.strip())
+        except ValueError:
+            raise ValueError("Enter a valid amount.")
+        if amount <= 0:
+            raise ValueError("Amount must be greater than zero.")
+        return int(f"amount:.2f")
 
     # functions
     def register(self):
@@ -156,3 +166,18 @@ class Logic(QMainWindow, Ui_MainWindow):
         else:
             self.info_pin_value.setText(self.current_pin)
             self.info_show_pin_button.setText("Hide")
+    
+    def deposit(self):
+        try:
+            amount = self.parse_amount_helper(self.money_deposit_input.text())
+        except ValueError as error:
+            self.message_deposit.setText(str(error))
+            return
+        
+        if not self.current_account.deposit(amount):
+            self.message_deposit.setText("Deposit failed.")
+            return
+            
+        self.save_accounts_helper()
+        self.money_deposit_input.clear()
+        self.message_deposit.setText(f"Balance: ${self.current_account.get_balance():.2f}")
