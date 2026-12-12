@@ -6,7 +6,7 @@ def main() -> None:
     """
     Create the application and display the bank app window.
     """
-    application = QApplication(sys.argv)
+    application = QApplication([])
     window = Logic()
     window.show()
     sys.exit(application.exec())
